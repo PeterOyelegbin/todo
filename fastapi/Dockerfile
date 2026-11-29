@@ -9,8 +9,8 @@ WORKDIR /app
 
 # Install dependencies first to leverage Docker layer caching
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --root-user-action=ignore --upgrade pip && \
+    pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
 # Copy the rest of the application code (main.py, db/, etc.)
 COPY . .
