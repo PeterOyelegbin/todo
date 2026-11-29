@@ -4,7 +4,8 @@ def buildImage(String imageTag) {
     echo "building the application docker image..."
     withCredentials([usernamePassword(credentialsId: 'dockerhub-cred', passwordVariable: 'DOCKERHUB_PASSWORD', usernameVariable: 'DOCKERHUB_USERNAME')]) {
         sh "docker build -t peteroyelegbin/todo-fastapi:$imageTag ."
-        sh "echo '${script.DOCKERHUB_PASSWORD}' | docker login -u '${script.DOCKERHUB_USERNAME}' --password-stdin"
+        // sh 'echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin'
+        sh "echo '${DOCKERHUB_PASSWORD}' | docker login -u '${DOCKERHUB_USERNAME}' --password-stdin"
         // sh "docker push peteroyelegbin/todo-fastapi:$imageTag"
     }
 }
