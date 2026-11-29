@@ -26,6 +26,7 @@ htmlcov/
 .gitignore
 Jenkinsfile
 jenkinsfile
+script.groovy
 Dockerfile
 .dockerignore
 

@@ -47,15 +47,9 @@ pipeline {
             when {
                 expression {BRANCH_NAME == "main"}
             }
-            // input {
-            //     message "Enter image tag to deploy"
-            //     ok "Done"
-            //     parameters {string(name: "IMAGE_TAG", defaultValue: "", description: "tag to deploy")}
-            // }
             steps {
                 dir("fastapi") {
                     script {
-                        echo "Building image with tag ${env.DEPLOY_TAG}..."
                         gv.buildImage(env.DEPLOY_TAG)
                     }
                 }
@@ -63,25 +57,30 @@ pipeline {
         }
         stage("deploy") {
             when {
-                branch 'main'
+                branch "main"
+            }
+            input {
+                message "Select the environment to deploy to"
+                ok "Done"
+                parameters {choice(name: 'ENV', choices: ['dev', 'staging', 'prod'], description: 'Environment to deploy to')}
             }
             steps {
                 script {
-                    echo "deploying the application ..."
+                    gv.deployApp(env.DEPLOY_TAG)
                 }
             }
         }
     }
     post {
-        // always {
-        //     // Clean up workspace after build to save disk space
-        //     cleanWs()
-        // }
+        always {
+            echo "Cleaning up workspace after build to save disk space..."
+            cleanWs()
+        }
         success {
             echo "Pipeline completed successfully!"
         }
         failure {
-            echo "Pipeline failed! Check the test logs or build output."
+            echo "Pipeline failed! Check the logs or build output."
         }
     }
 }
