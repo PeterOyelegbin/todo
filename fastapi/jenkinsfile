@@ -68,17 +68,6 @@ pipeline {
                     branch 'staging'
                 }
             }
-            def userInput = input(
-                message: 'Select target deployment environment',
-                ok: 'Deploy',
-                parameters: [
-                    choice(
-                        name: "TARGET_ENV",
-                        choices: ["dev", "staging", "production"],
-                        description: "Environment to deploy to"
-                    )
-                ]
-            )
             // // input {
             //     message: "Select target deployment environment",
             //     ok: "Deploy",
@@ -98,6 +87,17 @@ pipeline {
             // }
             steps {
                 script {
+                    def userInput = input(
+                        message: 'Select target deployment environment',
+                        ok: 'Deploy',
+                        parameters: [
+                            choice(
+                                name: "TARGET_ENV",
+                                choices: ["dev", "staging", "production"],
+                                description: "Environment to deploy to"
+                            ),
+                        ]
+                    )
                     echo "Auto-deploying tag ${env.DEPLOY_TAG} to ${userInput.TARGET_ENV}..."
                     gv.deployApp(env.DEPLOY_TAG, userInput.TARGET_ENV)
                 }
