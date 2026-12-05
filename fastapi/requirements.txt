@@ -1,5 +1,7 @@
+python-decouple
 fastapi[standard]
-sqlalchemy
+sqlalchemy-cockroachdb
+psycopg[binary]
 alembic
 jinja2
 pytest

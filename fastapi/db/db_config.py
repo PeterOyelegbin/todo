@@ -1,10 +1,16 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
+from decouple import config
 
+DEBUG = config("DEBUG", default=False, cast=bool)
 
 # create database engine
-engine = create_engine('sqlite:///./todo.db', future=True)
+if DEBUG:
+    DATABASE_URL = "sqlite:///./todo.db"
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False}, future=True)
+else:
+    DATABASE_URL = config("DATABASE_URL")
+    engine = create_engine(DATABASE_URL, future=True)
 
 Base = declarative_base()
 

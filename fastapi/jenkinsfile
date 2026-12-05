@@ -12,8 +12,11 @@ pipeline {
         string(name: "IMAGE_TAG", defaultValue: "", description: "Tag to build and deploy (defaults to BUILD_NUMBER if empty)")
     }
     environment {
-        // Fallback to BUILD_NUMBER if IMAGE_TAG wasn't manually provided
-        DEPLOY_TAG = "${params.IMAGE_TAG?.trim() ? params.IMAGE_TAG.trim() : env.BUILD_NUMBER}"
+        // Fallback to DEFAULT_TAG if IMAGE_TAG wasn't manually provided
+        // Default tag includes branch name + build number (e.g., main-42 or staging-15)
+        // so staging and production images never overwrite each other in Docker Hub
+        DEFAULT_TAG = "${env.BRANCH_NAME}-${env.BUILD_NUMBER}"
+        DEPLOY_TAG = "${params.IMAGE_TAG?.trim() ? params.IMAGE_TAG.trim() : env.DEFAULT_TAG}"
     }
     stages {
         stage("init") {
@@ -45,7 +48,10 @@ pipeline {
         }
         stage("build") {
             when {
-                expression {BRANCH_NAME == "main"}
+                anyOf {
+                    expression {BRANCH_NAME == "main"}
+                    expression {BRANCH_NAME == "staging"}
+                }
             }
             steps {
                 dir("fastapi") {
@@ -57,16 +63,43 @@ pipeline {
         }
         stage("deploy") {
             when {
-                branch "main"
+                anyOf {
+                    branch 'main'
+                    branch 'staging'
+                }
             }
-            input {
-                message "Select the environment to deploy to"
-                ok "Done"
-                parameters {choice(name: 'ENV', choices: ['dev', 'staging', 'prod'], description: 'Environment to deploy to')}
-            }
+            def userInput = input(
+                message: 'Select target deployment environment',
+                ok: 'Deploy',
+                parameters: [
+                    choice(
+                        name: "TARGET_ENV",
+                        choices: ["dev", "staging", "production"],
+                        description: "Environment to deploy to"
+                    )
+                ]
+            )
+            // // input {
+            //     message: "Select target deployment environment",
+            //     ok: "Deploy",
+            //     parameters: [
+            //         choice(
+            //             name: "TARGET_ENV",
+            //             choices: ["dev", "staging", "production"],
+            //             description: "Environment to deploy to"
+            //         )
+            //     ]
+            // }
+            // def targetEnv = ""
+            // if (env.BRANCH_NAME == 'main') {
+            //     targetEnv = 'production'
+            // } else if (env.BRANCH_NAME == 'staging') {
+            //     targetEnv = 'staging'
+            // }
             steps {
                 script {
-                    gv.deployApp(env.DEPLOY_TAG)
+                    echo "Auto-deploying tag ${env.DEPLOY_TAG} to ${userInput.TARGET_ENV}..."
+                    gv.deployApp(env.DEPLOY_TAG, userInput.TARGET_ENV)
                 }
             }
         }

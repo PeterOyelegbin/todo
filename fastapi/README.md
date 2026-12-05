@@ -14,7 +14,7 @@ A RESTful todo API built with **FastAPI** and **SQLAlchemy**. It provides CRUD o
 - FastAPI
 - SQLAlchemy
 - Pydantic
-- SQLite
+- SQLite / Postgres
 
 ## Project Structure
 ```text
@@ -50,9 +50,21 @@ On Windows, activate the virtual environment with:
 .venv\Scripts\activate
 ```
 
+### Run database migration
+```bash
+alembic revision --autogenerate -m "apply model update"
+alembic upgrade head
+```
+
 ### Run the API
 ```bash
 fastapi dev main.py
+```
+
+OR
+
+```bash
+uvicorn main:app --reload
 ```
 
 The API will be available at `http://127.0.0.1:8000`.
@@ -87,9 +99,9 @@ curl -X POST "http://127.0.0.1:8000/add" \
 curl "http://127.0.0.1:8000/"
 ```
 
-- Update a todo:
+- Update a todo (replace `<todo-id>` with the UUID returned when creating the todo):
 ```bash
-curl -X PUT "http://127.0.0.1:8000/edit/1" \
+curl -X PUT "http://127.0.0.1:8000/edit/<todo-id>" \
   -H "Content-Type: application/json" \
   -d '{
     "task": "Learn FastAPI",
@@ -100,7 +112,7 @@ curl -X PUT "http://127.0.0.1:8000/edit/1" \
 
 - Delete a todo:
 ```bash
-curl -X DELETE "http://127.0.0.1:8000/delete/1"
+curl -X DELETE "http://127.0.0.1:8000/delete/<todo-id>"
 ```
 
 - Search todos:
@@ -111,7 +123,7 @@ curl "http://127.0.0.1:8000/search/?task=Learn"
 ## Todo Data Model
 ```json
 {
-  "id": 1,
+  "id": "550e8400-e29b-41d4-a716-446655440000",
   "task": "Learn FastAPI",
   "description": "Build and document a REST API",
   "done": false

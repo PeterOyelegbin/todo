@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from main import app, get_db, Base
+from uuid import UUID, uuid4
 
 # Set up an in-memory SQLite database for testing
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -13,7 +14,12 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+TestingSessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    expire_on_commit=False,
+    bind=engine,
+)
 
 
 # Override the get_db dependency to use the test database
@@ -52,7 +58,7 @@ def test_add_and_get_items():
     assert create_res.status_code == 200
     created_data = create_res.json()
     assert created_data["task"] == "Buy groceries"
-    assert created_data["id"] == 1
+    assert UUID(created_data["id"])
 
     # Get all items
     get_all_res = client.get("/")
@@ -60,50 +66,53 @@ def test_add_and_get_items():
     assert len(get_all_res.json()) == 1
 
     # Get single item by ID
-    get_one_res = client.get("/1")
+    item_id = created_data["id"]
+    get_one_res = client.get(f"/{item_id}")
     assert get_one_res.status_code == 200
     assert get_one_res.json()["description"] == "Milk and eggs"
 
 
 def test_get_item_not_found():
-    response = client.get("/999")
+    response = client.get(f"/{uuid4()}")
     assert response.status_code == 200
     assert response.json() == "No data found"
 
 
 def test_update_item():
     # First add an item
-    client.post("/add", json={"task": "Old task", "description": "Old desc", "done": False})
+    create_res = client.post("/add", json={"task": "Old task", "description": "Old desc", "done": False})
+    item_id = create_res.json()["id"]
 
     # Update it
     update_payload = {"task": "Updated task", "description": "New desc", "done": True}
-    response = client.put("/edit/1", json=update_payload)
+    response = client.put(f"/edit/{item_id}", json=update_payload)
     
     assert response.status_code == 200
     data = response.json()
-    print(data)
-    # assert data["task"] == "Updated task"
-    # assert data["done"] is True
+    assert data["task"] == "Updated task"
+    assert data["description"] == "New desc"
+    assert data["done"] is True
 
 
 def test_update_item_not_found():
     update_payload = {"task": "Updated task", "description": "New desc", "done": True}
-    response = client.put("/edit/999", json=update_payload)
+    response = client.put(f"/edit/{uuid4()}", json=update_payload)
     assert response.status_code == 200
     assert response.json() == "No data found"
 
 
 def test_delete_item():
     # First add an item
-    client.post("/add", json={"task": "Task to delete", "description": "Temp", "done": False})
+    create_res = client.post("/add", json={"task": "Task to delete", "description": "Temp", "done": False})
+    item_id = create_res.json()["id"]
 
     # Delete it
-    del_res = client.delete("/delete/1")
+    del_res = client.delete(f"/delete/{item_id}")
     assert del_res.status_code == 200
     assert del_res.json() == "Item was deleted..."
 
     # Verify it is gone
-    get_res = client.get("/1")
+    get_res = client.get(f"/{item_id}")
     assert get_res.json() == "No data found"
 
 
