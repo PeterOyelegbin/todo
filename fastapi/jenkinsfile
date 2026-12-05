@@ -87,7 +87,7 @@ pipeline {
             // }
             steps {
                 script {
-                    def userInput = input(
+                    def targetEnv = input(
                         message: 'Select target deployment environment',
                         ok: 'Deploy',
                         parameters: [
@@ -98,8 +98,8 @@ pipeline {
                             ),
                         ]
                     )
-                    echo "Auto-deploying tag ${env.DEPLOY_TAG} to ${userInput.TARGET_ENV}..."
-                    gv.deployApp(env.DEPLOY_TAG, userInput.TARGET_ENV)
+                    echo "Auto-deploying tag ${env.DEPLOY_TAG} to ${targetEnv}..."
+                    gv.deployApp(env.DEPLOY_TAG, targetEnv)
                 }
             }
         }

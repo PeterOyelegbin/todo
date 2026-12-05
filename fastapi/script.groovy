@@ -13,8 +13,8 @@ def buildImage(String imageTag) {
 def deployApp(String imageTag, String targetEnv) {
     // Map each environment to its server IP and DB URL credential ID
     def envConfig = [
-        staging   : [host: 'ubuntu@your-staging-ip', dbCred: 'todoapp-staging-dburl', sshCredId: 'staging-server-ssh-key'],
-        production: [host: 'ubuntu@your-prod-ip',    dbCred: 'todoapp-prod-dburl', sshCredId: 'prod-server-ssh-key']
+        staging   : [host: 'ubuntu@16.16.98.202', dbCred: 'todoapp-prod-dburl', sshCredId: 'staging-server-ssh-key'],
+        production: [host: 'ubuntu@16.16.98.202', dbCred: 'todoapp-prod-dburl', sshCredId: 'prod-server-ssh-key']
     ]
 
     def target = envConfig[targetEnv]
