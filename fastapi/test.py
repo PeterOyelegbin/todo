@@ -1,10 +1,16 @@
+import os
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-from main import app, get_db, Base
 from uuid import UUID, uuid4
+
+# The app initializes its database engine at import time, so tests must select
+# the local SQLite configuration before importing it.
+os.environ["DEBUG"] = "True"
+
+from main import app, get_db, Base
 
 # Set up an in-memory SQLite database for testing
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
