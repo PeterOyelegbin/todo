@@ -28,14 +28,14 @@ def deployApp(String imageTag, String targetEnv) {
         sshagent([target.sshCredId]) {
             sh """
                 ssh -o StrictHostKeyChecking=no ${target.host} "
-                    sudo mkdir -p /opt/fastapi &&
-                    printf 'DEBUG=False\\nDATABASE_URL=%s\\n' '\$DATABASE_URL' | sudo tee /opt/fastapi/.env &&
-                    sudo chmod 600 /opt/fastapi/.env &&
+                    sudo mkdir -p /opt/todo-fastapi &&
+                    printf 'DEBUG=False\\nDATABASE_URL=%s\\n' '\$DATABASE_URL' | sudo tee /opt/todo-fastapi/.env &&
+                    sudo chmod 600 /opt/todo-fastapi/.env &&
                     docker pull peteroyelegbin/todo-fastapi:${imageTag} &&
                     docker stop todo-fastapi 2>/dev/null || true &&
                     docker rm todo-fastapi || true &&
                     docker run -d --name todo-fastapi --restart unless-stopped -p 8000:8000 \\
-                      --env-file /opt/fastapi/.env peteroyelegbin/todo-fastapi:${imageTag}
+                      --env-file /opt/todo-fastapi/.env peteroyelegbin/todo-fastapi:${imageTag}
                 "
             """
         }
