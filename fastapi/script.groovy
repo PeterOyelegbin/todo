@@ -28,7 +28,7 @@ def deployApp(String imageTag, String targetEnv) {
         sshagent([target.sshCredId]) {
             sh """
                 ssh -o StrictHostKeyChecking=no ${target.host} "
-                    mkdir -p /opt/fastapi &&
+                    sudo mkdir -p /opt/fastapi &&
                     printf 'DEBUG=False\\nDATABASE_URL=%s\\n' '\$DATABASE_URL' > /opt/fastapi/.env &&
                     chmod 600 /opt/fastapi/.env &&
                     docker pull peteroyelegbin/todo-fastapi:${imageTag} &&
