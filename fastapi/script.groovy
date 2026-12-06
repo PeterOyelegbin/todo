@@ -29,15 +29,13 @@ def deployApp(String imageTag, String targetEnv) {
             sh """
                 ssh -o StrictHostKeyChecking=no ${target.host} "
                     sudo mkdir -p /opt/fastapi &&
-                    printf 'DEBUG=False\\nDATABASE_URL=%s\\n' '\$DATABASE_URL' > /opt/fastapi/.env &&
-                    chmod 600 /opt/fastapi/.env &&
+                    printf 'DEBUG=False\\nDATABASE_URL=%s\\n' '\$DATABASE_URL' | sudo tee /opt/fastapi/.env &&
+                    sudo chmod 600 /opt/fastapi/.env &&
                     docker pull peteroyelegbin/todo-fastapi:${imageTag} &&
-                    docker stop todo-fastapi || true &&
+                    docker stop todo-fastapi 2>/dev/null || true &&
                     docker rm todo-fastapi || true &&
-                    docker run -d --name todo-fastapi \\
-                      --restart unless-stopped -p 8000:8000 \\
-                      --env-file /opt/fastapi/.env \\
-                      peteroyelegbin/todo-fastapi:${imageTag}
+                    docker run -d --name todo-fastapi --restart unless-stopped -p 8000:8000 \\
+                      --env-file /opt/fastapi/.env peteroyelegbin/todo-fastapi:${imageTag}
                 "
             """
         }
