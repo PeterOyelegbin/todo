@@ -34,7 +34,7 @@ def deployApp(String imageTag, String targetEnv) {
                     docker pull peteroyelegbin/todo-fastapi:${imageTag} &&
                     docker stop todo-fastapi 2>/dev/null || true &&
                     docker rm todo-fastapi || true &&
-                    docker run -d --name todo-fastapi --restart unless-stopped -p 8000:8000 \\
+                    sudo docker run -d --name todo-fastapi --restart unless-stopped -p 8000:8000 \\
                       --env-file /opt/todo-fastapi/.env peteroyelegbin/todo-fastapi:${imageTag}
                 "
             """
