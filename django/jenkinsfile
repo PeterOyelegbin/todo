@@ -2,7 +2,7 @@
 
 // This pipeline is designed to be used with a multibranch pipeline job in Jenkins.
 // @Library("jenkins-shared-lib") // Global library declaration from Jenkins server configuration
-library identifier: "jenkins-shared-lib@master", retriever: modernSCM([$class: "GitSCMSource", remote: "https://github.com/PeterOyelegbin/jenkins-shared-lib.git", credentialsID: "github-cred"]) // Individual library declaration
+library identifier: "jenkins-shared-lib@main", retriever: modernSCM([$class: "GitSCMSource", remote: "https://github.com/PeterOyelegbin/jenkins-shared-lib.git", credentialsID: "github-cred"]) // Individual library declaration
 
 pipeline {
     agent any
@@ -28,7 +28,7 @@ pipeline {
                             . venv/bin/activate
                             pip install --upgrade pip
                             pip install -r requirements.txt
-                            python3 manage.py test main --verbosity 2
+                            python3 manage.py test main --verbosity 3
                         '''
                     }
                 }
