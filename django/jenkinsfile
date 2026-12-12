@@ -7,6 +7,7 @@ library identifier: "jenkins-shared-lib@main", retriever: modernSCM([$class: "Gi
 pipeline {
     agent any
     parameters {
+        string(name: "IMAGE_NAME", defaultValue: "", description: "Name of the image to build and deploy (e.g., myapp)")
         string(name: "IMAGE_TAG", defaultValue: "", description: "Tag to build and deploy (defaults to BUILD_NUMBER if empty)")
     }
     environment {
@@ -34,21 +35,21 @@ pipeline {
                 }
             }
         }
-        // stage("build") {
-        //     when {
-        //         anyOf {
-        //             expression {BRANCH_NAME == "main"}
-        //             expression {BRANCH_NAME == "staging"}
-        //         }
-        //     }
-        //     steps {
-        //         dir("django") {
-        //             script {
-        //                 buildImage(env.DEPLOY_TAG)
-        //             }
-        //         }
-        //     }
-        // }
+        stage("build") {
+            when {
+                anyOf {
+                    expression {BRANCH_NAME == "main"}
+                    expression {BRANCH_NAME == "staging"}
+                }
+            }
+            steps {
+                dir("django") {
+                    script {
+                        buildImage(env.IMAGE_NAME, env.DEPLOY_TAG)
+                    }
+                }
+            }
+        }
         // stage("deploy") {
         //     when {
         //         anyOf {
