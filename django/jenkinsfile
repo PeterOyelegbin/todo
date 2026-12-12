@@ -46,6 +46,8 @@ pipeline {
                 dir("django") {
                     script {
                         buildImage(env.IMAGE_NAME, env.DEPLOY_TAG)
+                        dockerLogin()
+                        dockerPush "${env.IMAGE_NAME}:${env.DEPLOY_TAG}"
                     }
                 }
             }
