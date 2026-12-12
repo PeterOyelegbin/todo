@@ -52,26 +52,26 @@ pipeline {
                 }
             }
         }
-        // stage("deploy") {
-        //     when {
-        //         anyOf {
-        //             branch 'main'
-        //             branch 'staging'
-        //         }
-        //     }
-        //     def targetEnv = ""
-        //     if (env.BRANCH_NAME == 'main') {
-        //         targetEnv = 'production'
-        //     } else if (env.BRANCH_NAME == 'staging') {
-        //         targetEnv = 'staging'
-        //     }
-        //     steps {
-        //         script {
-        //             echo "Auto-deploying tag ${env.DEPLOY_TAG} to ${targetEnv}..."
-        //             deployApp(env.DEPLOY_TAG, targetEnv)
-        //         }
-        //     }
-        // }
+        stage("deploy") {
+            when {
+                anyOf {
+                    branch 'main'
+                    branch 'staging'
+                }
+            }
+            def targetEnv = ""
+            if (env.BRANCH_NAME == 'main') {
+                targetEnv = 'production'
+            } else if (env.BRANCH_NAME == 'staging') {
+                targetEnv = 'staging'
+            }
+            steps {
+                script {
+                    echo "Auto-deploying tag ${env.IMAGE_NAME}:${env.DEPLOY_TAG} to ${targetEnv}..."
+                    deployApp(env.IMAGE_NAME, env.DEPLOY_TAG, targetEnv)
+                }
+            }
+        }
     }
     post {
         always {
