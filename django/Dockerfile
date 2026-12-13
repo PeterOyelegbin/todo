@@ -23,5 +23,5 @@ USER appuser
 
 EXPOSE 8000
 
-# Run migrations first, then start Django with Uvicorn
-CMD ["uvicorn", "todo.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
+# Run migrations first, then start Django with gunicorn
+CMD ["gunicorn", "todo.wsgi:app", "--bind", "0.0.0.0:8000", "--workers", "3"]
