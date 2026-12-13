@@ -59,14 +59,15 @@ pipeline {
                     branch 'staging'
                 }
             }
-            def targetEnv = ""
-            if (env.BRANCH_NAME == 'main') {
-                targetEnv = 'production'
-            } else if (env.BRANCH_NAME == 'staging') {
-                targetEnv = 'staging'
-            }
             steps {
                 script {
+                    // def targetEnv = ""
+                    // if (env.BRANCH_NAME == 'main') {
+                    //     targetEnv = 'production'
+                    // } else if (env.BRANCH_NAME == 'staging') {
+                    //     targetEnv = 'staging'
+                    // }
+                    def targetEnv = (env.BRANCH_NAME == 'main') ? 'production' : 'staging'
                     echo "Auto-deploying tag ${env.IMAGE_NAME}:${env.DEPLOY_TAG} to ${targetEnv}..."
                     deployApp(env.IMAGE_NAME, env.DEPLOY_TAG, targetEnv)
                 }
