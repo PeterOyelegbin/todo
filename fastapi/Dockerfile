@@ -7,13 +7,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Create a non-root user
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+
 # Install dependencies first to leverage Docker layer caching
 COPY requirements.txt .
 RUN pip install --no-cache-dir --root-user-action=ignore --upgrade pip && \
     pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
-# Copy the rest of the application code (main.py, db/, etc.)
-COPY . .
+# Copy project files and set ownership to the non-root user
+COPY --chown=appuser:appgroup . .
+
+# Switch to non-root user
+USER appuser
 
 EXPOSE 8000
 

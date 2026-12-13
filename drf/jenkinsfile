@@ -1,0 +1,82 @@
+#!/usr/bin/env groovy
+
+// This pipeline is designed to be used with a multibranch pipeline job in Jenkins.
+@Library("jenkins-shared-lib") // Global library declaration from Jenkins server configuration
+
+pipeline {
+    agent any
+    parameters {
+        string(name: "IMAGE_NAME", defaultValue: "", description: "Name of the image to build and deploy (e.g., myapp)")
+        string(name: "IMAGE_TAG", defaultValue: "", description: "Tag to build and deploy (defaults to BUILD_NUMBER if empty)")
+    }
+    environment {
+        // Fallback to DEFAULT_TAG if IMAGE_TAG wasn't manually provided
+        // Default tag includes branch name + build number (e.g., main-42 or staging-15)
+        // so staging and production images never overwrite each other in Docker Hub
+        DEFAULT_TAG = "${env.BRANCH_NAME}-${env.BUILD_NUMBER}"
+        DEPLOY_TAG = "${params.IMAGE_TAG?.trim() ? params.IMAGE_TAG.trim() : env.DEFAULT_TAG}"
+    }
+    stages {
+        stage("test") {
+            steps {
+                dir("django") {
+                    script {
+                        echo "testing the application ..."
+                        echo "Executing pipeline for branch $BRANCH_NAME"
+                        sh '''
+                            python3 -m venv venv
+                            . venv/bin/activate
+                            pip install --upgrade pip
+                            pip install -r requirements.txt
+                            python3 manage.py test main --verbosity 3
+                        '''
+                    }
+                }
+            }
+        }
+        stage("build") {
+            when {
+                anyOf {
+                    expression {BRANCH_NAME == "main"}
+                    expression {BRANCH_NAME == "staging"}
+                }
+            }
+            steps {
+                dir("django") {
+                    script {
+                        buildImage(env.IMAGE_NAME, env.DEPLOY_TAG)
+                        dockerLogin()
+                        dockerPush(env.IMAGE_NAME, env.DEPLOY_TAG)
+                    }
+                }
+            }
+        }
+        stage("deploy") {
+            when {
+                anyOf {
+                    branch 'main'
+                    branch 'staging'
+                }
+            }
+            steps {
+                script {
+                    def targetEnv = (env.BRANCH_NAME == 'main') ? 'production' : 'staging'
+                    echo "Auto-deploying tag ${env.IMAGE_NAME}:${env.DEPLOY_TAG} to ${targetEnv}..."
+                    deployApp(env.IMAGE_NAME, env.DEPLOY_TAG, targetEnv)
+                }
+            }
+        }
+    }
+    post {
+        always {
+            echo "Cleaning up workspace after build to save disk space..."
+            cleanWs()
+        }
+        success {
+            echo "Pipeline completed successfully!"
+        }
+        failure {
+            echo "Pipeline failed! Check the logs or build output."
+        }
+    }
+}
