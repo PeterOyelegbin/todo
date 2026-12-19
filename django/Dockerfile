@@ -24,4 +24,4 @@ USER appuser
 EXPOSE 8000
 
 # Run migrations first, then start Django with gunicorn
-CMD ["gunicorn", "todo.wsgi:app", "--bind", "0.0.0.0:8000", "--workers", "3"]
+CMD ["gunicorn", "todo.wsgi:app", "--bind", "0.0.0.0:8000", "--workers", "2"]
