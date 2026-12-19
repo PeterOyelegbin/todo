@@ -4,6 +4,10 @@ def gv
 
 pipeline {
     agent any
+    options {
+        timestamps() // Add timestamps to the console output for better debugging
+        timeout(time: 10, unit: 'MINUTES') // Abort the build if it takes longer than 10 minutes
+    }
     parameters {
         string(name: "IMAGE_TAG", defaultValue: "", description: "Tag to build and deploy (defaults to BUILD_NUMBER if empty)")
     }

@@ -6,7 +6,7 @@ library identifier: "jenkins-shared-lib@main", retriever: modernSCM([$class: "Gi
 pipeline {
     agent any
     options {
-        buildDiscarder(logRotator(numToKeepStr: '10')) // Keep only the last 10 builds to save disk space
+        buildDiscarder(logRotator(numToKeepStr: '3')) // Keep only the last 3 builds to save disk space
         timestamps() // Add timestamps to the console output for better debugging
         timeout(time: 10, unit: 'MINUTES') // Abort the build if it takes longer than 10 minutes
     }
