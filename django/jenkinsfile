@@ -5,6 +5,11 @@ library identifier: "jenkins-shared-lib@main", retriever: modernSCM([$class: "Gi
 
 pipeline {
     agent any
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10')) // Keep only the last 10 builds to save disk space
+        timestamps() // Add timestamps to the console output for better debugging
+        timeout(time: 10, unit: 'MINUTES') // Abort the build if it takes longer than 10 minutes
+    }
     parameters {
         string(name: "IMAGE_NAME", defaultValue: "", description: "Name of the image to build and deploy (e.g., myapp)")
         string(name: "IMAGE_TAG", defaultValue: "", description: "Tag to build and deploy (defaults to BUILD_NUMBER if empty)")

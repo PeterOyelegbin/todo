@@ -30,8 +30,7 @@ SECRET_KEY = config("SECRET_KEY", default="django-insecure-!@#%$^&*()_+123456789
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DEBUG", cast=bool, default=True)
 
-ALLOWED_HOSTS = ['127.0.0.1', '.vercel.app']
-
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
