@@ -34,3 +34,5 @@ def deployApp(String imageName, String imageTag, String targetEnv) {
         }
     }
 }
+
+return this
