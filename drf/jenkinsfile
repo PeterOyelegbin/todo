@@ -3,6 +3,8 @@
 // This pipeline is designed to be used with a multibranch pipeline job in Jenkins.
 @Library("jenkins-shared-lib") // Global library declaration from Jenkins server configuration
 
+def gv
+
 pipeline {
     agent any
     options {
@@ -22,6 +24,16 @@ pipeline {
         DEPLOY_TAG = "${params.IMAGE_TAG?.trim() ? params.IMAGE_TAG.trim() : env.DEFAULT_TAG}"
     }
     stages {
+        stage("init") {
+            steps {
+                checkout scm
+                dir("drf") {
+                    script {
+                        gv = load "deploy.groovy"
+                    }
+                }
+            }
+        }
         stage("test") {
             steps {
                 dir("drf") {
@@ -67,7 +79,7 @@ pipeline {
                 script {
                     def targetEnv = (env.BRANCH_NAME == 'main') ? 'production' : 'staging'
                     echo "Auto-deploying tag ${env.IMAGE_NAME}:${env.DEPLOY_TAG} to ${targetEnv}..."
-                    deployApp(env.IMAGE_NAME, env.DEPLOY_TAG, targetEnv)
+                    gv.deployApp(env.IMAGE_NAME, env.DEPLOY_TAG, targetEnv)
                 }
             }
         }
